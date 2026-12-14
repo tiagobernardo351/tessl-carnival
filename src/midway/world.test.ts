@@ -83,6 +83,12 @@ describe('layoutMidway', () => {
     }
   });
 
+  it('puts up the AI DevCon and New Codefactory NL billboards', () => {
+    const map = layoutMidway(['water-cannon']);
+    const boards = map.props.filter((prop) => prop.kind === 'billboard');
+    expect(boards.map((board) => board.variant).sort()).toEqual([0, 1]);
+  });
+
   it('is the same on every visit', () => {
     expect(layoutMidway(['a'])).toEqual(layoutMidway(['a']));
   });

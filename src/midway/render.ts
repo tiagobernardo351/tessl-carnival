@@ -1150,7 +1150,96 @@ function billboardBounds(prop: Prop): Box {
   };
 }
 
-/** The AI DevCon billboard: the event banner, lit, on two posts. Clicking it opens the event page. */
+/** The glyphs that rise up the New Codefactory NL board. */
+const CODE_GLYPHS = '01NCFL<>/{}=+';
+
+/** Draws text in plane-local pixels, `size` pixels tall, with the theme's font. */
+function tinyText(ctx: Ctx, text: string, x: number, y: number, size: number, color: string) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / theme.font.small, size / theme.font.small);
+  ctx.font = canvasFont('small', 'bold');
+  ctx.fillStyle = color;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+
+/**
+ * The New Codefactory NL board, centred on (0, 0) and split on the diagonal
+ * from its top left to its bottom right: a Windows 95 desktop below the line,
+ * blue code rising up a dark screen above it.
+ */
+function codefactoryBoard(ctx: Ctx, width: number, height: number, t: number) {
+  const left = -width / 2;
+  const top = -height / 2;
+  const right = width / 2;
+  const bottom = height / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(left, top, width, height, 3);
+  ctx.clip();
+
+  // Bottom left: the desktop, a window and the taskbar with its Start button.
+  ctx.fillStyle = palette.win95Desktop;
+  ctx.fillRect(left, top, width, height);
+  const bevel = (x: number, y: number, w: number, h: number) => {
+    ctx.fillStyle = palette.white;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = palette.win95Shadow;
+    ctx.fillRect(x + 0.6, y + 0.6, w - 0.6, h - 0.6);
+    ctx.fillStyle = palette.win95Face;
+    ctx.fillRect(x + 0.6, y + 0.6, w - 1.2, h - 1.2);
+  };
+  bevel(left, bottom - 5, width, 5);
+  bevel(left + 1, bottom - 4.4, 13, 3.8);
+  tinyText(ctx, 'Start', left + 2.5, bottom - 2.4, 2.8, palette.win95Text);
+  const win = { x: left + 4, y: top + 17, w: 60, h: 13 };
+  bevel(win.x, win.y, win.w, win.h);
+  ctx.fillStyle = palette.win95Title;
+  ctx.fillRect(win.x + 1, win.y + 1, win.w - 2, 4.4);
+  tinyText(ctx, 'New Codefactory NL', win.x + 2, win.y + 3.3, 3.4, palette.white);
+  bevel(win.x + win.w - 4.6, win.y + 1.6, 3.2, 3.2);
+  tinyText(ctx, 'newcodefactory.nl', win.x + 3, win.y + 9, 3.2, palette.win95Text);
+
+  // Top right: a dark screen with blue code rising up it in columns.
+  ctx.beginPath();
+  ctx.moveTo(left, top);
+  ctx.lineTo(right, top);
+  ctx.lineTo(right, bottom);
+  ctx.closePath();
+  ctx.fillStyle = palette.codeNight;
+  ctx.fill();
+  ctx.clip();
+  const step = 4;
+  const trail = 5;
+  const travel = height + trail * step;
+  for (let column = 0; column < 20; column++) {
+    const x = left + 4 + column * 7;
+    const speed = 10 + ((column * 7) % 5) * 3;
+    const head = bottom - ((t * speed + column * 13) % travel);
+    for (let i = 0; i < trail; i++) {
+      const glyph = CODE_GLYPHS[(column * 5 + i * 3 + Math.floor(t * 4)) % CODE_GLYPHS.length];
+      ctx.globalAlpha = 1 - i / trail;
+      tinyText(ctx, glyph, x, head + i * step, 3.6, i === 0 ? palette.codeGlow : palette.codeBlue);
+    }
+  }
+  ctx.restore();
+
+  // The seam between the two halves.
+  ctx.strokeStyle = palette.codeBlue;
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(left, top);
+  ctx.lineTo(right, bottom);
+  ctx.stroke();
+}
+
+/**
+ * A billboard on two posts, lit. Variant 0 is the AI DevCon banner, and
+ * clicking it opens the event page. Variant 1 is the New Codefactory NL board,
+ * and clicking it opens a popup.
+ */
 function billboard(ctx: Ctx, prop: Prop, t: number) {
   const { y, left, right, centre } = billboardFrame(prop);
   poly(
@@ -1188,14 +1277,18 @@ function billboard(ctx: Ctx, prop: Prop, t: number) {
     ctx.beginPath();
     ctx.roundRect(-width / 2, -height / 2, width, height, 3);
     ctx.fill();
-    // Until the banner loads, the board stays plain.
-    const image = bannerImage();
-    if (image.complete && image.naturalWidth > 0) {
-      ctx.save();
-      ctx.clip();
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(image, -width / 2, -height / 2, width, height);
-      ctx.restore();
+    if (prop.variant === 1) {
+      codefactoryBoard(ctx, width, height, t);
+    } else {
+      // Until the banner loads, the board stays plain.
+      const image = bannerImage();
+      if (image.complete && image.naturalWidth > 0) {
+        ctx.save();
+        ctx.clip();
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+        ctx.restore();
+      }
     }
     for (let i = 0; i < 12; i++) {
       ctx.fillStyle = Math.sin(t * 4 - i * 0.7) > 0 ? palette.cream : palette.goldShade;

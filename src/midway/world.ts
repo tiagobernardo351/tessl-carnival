@@ -52,7 +52,7 @@ export type PropKind =
 
 export interface Prop extends Rect {
   kind: PropKind;
-  /** Picks a colour scheme, or which kind of cart. */
+  /** Picks a colour scheme, which kind of cart, or which billboard. */
   variant: number;
 }
 
@@ -183,6 +183,8 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   const side = FIRST_ROW_Y;
   // A billboard for AI DevCon London, rising above the peaked tent on the right.
   add('billboard', 19, side - 1, 3, 1);
+  // A billboard for New Codefactory NL, behind the wagons on the left.
+  add('billboard', 2, side - 1, 3, 1, 1);
   add('wagon', 2, side, 3, 1, 0);
   add('wagon', 2, side + 2, 3, 1, 1);
   add('cart', 6, side, 1, 1, 0);

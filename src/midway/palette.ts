@@ -49,6 +49,16 @@ export const palette = {
   closedShade: '#8a7daa',
   white: '#ffffff',
 
+  // The New Codefactory NL billboard: a Windows 95 desktop and a blue rising code screen.
+  win95Desktop: '#008080',
+  win95Face: '#c0c0c0',
+  win95Shadow: '#808080',
+  win95Title: '#000080',
+  win95Text: '#000000',
+  codeNight: '#020a1a',
+  codeBlue: '#3fa9ff',
+  codeGlow: '#c8e8ff',
+
   skins: ['#f1c27d', '#c68642', '#8d5524', '#e0ac69', '#ffdbac'],
   hairs: ['#3b2219', '#1b1035', '#a55728', '#e6c35c', '#6b4429'],
   shirts: [colors.water, '#7bd389', '#b48ee0', colors.danger, '#2b8ccc', colors.stripeB],
