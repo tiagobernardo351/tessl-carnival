@@ -49,6 +49,8 @@ export interface MidwayOptions {
   onPlay(gameId: string): void;
   /** Called whenever the booth in reach changes. */
   onReach(booth: BoothSlot | undefined): void;
+  /** Called when the player clicks the New Codefactory NL billboard. */
+  onCodefactory(): void;
 }
 
 export interface MidwayControls {
@@ -180,7 +182,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       .sort((a, b) => b.x + b.y - (a.x + a.y))[0];
 
   const billboardAt = (point: Point) =>
-    map.props.some((prop) => {
+    map.props.find((prop) => {
       if (prop.kind !== 'billboard') return false;
       const b = propBounds(prop);
       return point.x >= b.left && point.x <= b.right && point.y >= b.top && point.y <= b.bottom;
@@ -194,8 +196,10 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   const onPointerDown = (event: PointerEvent) => {
     const point = toWorld(event);
     const booth = boothAt(point);
-    if (!booth && billboardAt(point)) {
-      window.open(DEVCON_URL, '_blank', 'noopener');
+    const billboard = booth ? undefined : billboardAt(point);
+    if (billboard) {
+      if (billboard.variant === 1) options.onCodefactory();
+      else window.open(DEVCON_URL, '_blank', 'noopener');
       return;
     }
     if (booth) {

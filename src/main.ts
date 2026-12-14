@@ -47,6 +47,11 @@ function renderMidway() {
         <p class="best"></p>
         <a class="play">Play</a>
       </div>
+      <div class="advert-card" role="dialog" aria-label="New Codefactory NL" hidden>
+        <button class="close" type="button" aria-label="Close">×</button>
+        <h2>New Codefactory NL</h2>
+        <a class="play" href="https://newcodefactory.nl" target="_blank" rel="noopener">newcodefactory.nl</a>
+      </div>
     </section>`;
 
   const link = carnivalLink(location.href);
@@ -80,10 +85,14 @@ function renderMidway() {
     if (game) link.href = `#/play/${game.id}`;
   };
 
+  const advert = app.querySelector<HTMLElement>('.advert-card')!;
+  advert.querySelector('.close')!.addEventListener('click', () => (advert.hidden = true));
+
   const midway = startMidway(app.querySelector('canvas')!, {
     games: registry.all(),
     onPlay: (gameId) => (location.hash = `#/play/${gameId}`),
     onReach: showBooth,
+    onCodefactory: () => (advert.hidden = false),
   });
   stop = midway.stop;
 }
